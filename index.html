@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page 3: 03 Before iteration &amp; 04 System design</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: #e2e8f0; color: #0f172a; padding: 20px; }
+
+    .workspace { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: 410px 1fr; gap: 24px; align-items: start; }
+    .section-tag { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #334155; margin-bottom: 10px; }
+
+    /* LEFT: 03 Before iteration (Mobile Frame) */
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .controls a { font-size: 11px; font-weight: 700; text-decoration: none; color: #1a3668; background: #fff; border: 1px solid #cbd5e1; padding: 4px 8px; border-radius: 999px; }
+    .phone { width: 390px; min-height: 700px; background: #fff; border: 5px solid #1f2937; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12); }
+    header.app-bar { background: #1a3668; color: #fff; padding: 16px; }
+    header.app-bar h1 { font-size: 18px; }
+    header.app-bar p { font-size: 12px; color: #dbeafe; margin-top: 2px; }
+
+    .screen { display: none; padding: 14px; flex: 1; flex-direction: column; gap: 12px; }
+    .screen:target { display: flex; }
+    body:not(:has(.screen:target)) #s1 { display: flex; }
+
+    .card { border: 1px solid #d1d5db; border-radius: 10px; padding: 12px; background: #f9fafb; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 5px; background: #dbeafe; color: #1a3668; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .alert-err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 10px; border-radius: 8px; font-size: 13px; }
+    .alert-ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; padding: 10px; border-radius: 8px; font-size: 13px; }
+
+    .btn { display: block; text-align: center; text-decoration: none; font-size: 14px; font-weight: 700; padding: 11px; border-radius: 8px; background: #1a3668; color: #fff; }
+    .btn-sec { background: #fff; color: #1a3668; border: 1.5px solid #1a3668; }
+    .btn-del { background: #fff; color: #991b1b; border: 1.5px solid #fca5a5; }
+    .btn-row { display: flex; gap: 8px; }
+    .btn-row .btn { flex: 1; }
+
+    nav.bottom-nav { display: flex; border-top: 1px solid #d1d5db; background: #fff; }
+    nav.bottom-nav a { flex: 1; text-align: center; padding: 12px; text-decoration: none; font-size: 13px; font-weight: 700; color: #1a3668; }
+
+    /* RIGHT: 04 System design */
+    .board { background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08); }
+    .board h2 { font-size: 18px; color: #1a3668; }
+    .board h3 { font-size: 14px; color: #1e293b; margin-bottom: 8px; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 4px; }
+
+    .root-box { background: #1a3668; color: #fff; padding: 10px; border-radius: 8px; text-align: center; font-weight: 700; font-size: 14px; max-width: 340px; margin: 0 auto 10px; }
+    .tree-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .comp-box { border: 1.5px solid #475569; border-radius: 8px; padding: 10px; background: #f8fafc; font-size: 12.5px; }
+    .comp-box strong { display: block; color: #1a3668; margin-bottom: 4px; }
+    .comp-box ul { padding-left: 16px; color: #334155; }
+
+    .cs-grid { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 8px; align-items: stretch; }
+    .tier { border: 1.5px solid #475569; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: #fff; }
+    .tier-title { font-weight: 800; font-size: 12px; text-align: center; padding: 5px; border-radius: 5px; background: #e2e8f0; }
+    .mvc-view { border-left: 4px solid #2563eb; background: #eff6ff; padding: 7px; border-radius: 5px; font-size: 12px; }
+    .mvc-ctrl { border-left: 4px solid #d97706; background: #fffbeb; padding: 7px; border-radius: 5px; font-size: 12px; }
+    .mvc-model { border-left: 4px solid #059669; background: #ecfdf5; padding: 7px; border-radius: 5px; font-size: 12px; }
+    .arrows { display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 11px; font-weight: 700; color: #475569; gap: 6px; }
+
+    .bottom-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
+    .info-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; background: #f8fafc; font-size: 12.5px; line-height: 1.45; }
+    .legend-item { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+    @media (max-width: 1024px) {
+      .workspace { grid-template-columns: 1fr; }
+      .cs-grid, .bottom-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="workspace">
+    <!-- SECTION 1: 03 BEFORE ITERATION -->
+    <div>
+      <div class="section-tag">Frame Group A · 03 Before iteration (Evidence Copy)</div>
+      <div class="controls">
+        <a href="#s1">T1 Start</a>
+        <a href="#s2-empty">Empty</a>
+        <a href="#s3-err">Conflict</a>
+        <a href="#s5">T2 Start</a>
+      </div>
+
+      <div class="phone">
+        <header class="app-bar">
+          <h1>USTP Library Rooms</h1>
+          <p>Pre-Iteration Snapshot (Do Not Edit)</p>
+        </header>
+
+        <section id="s1" class="screen">
+          <h3>Find a Study Room</h3>
+          <div class="card"><strong>Date:</strong> Nov 28, 2026<br /><strong>Time:</strong> 3:00 PM – 5:00 PM (2h)<br /><strong>Group Size:</strong> 4–6 students</div>
+          <a href="#s2" class="btn">Search Available Rooms</a>
+          <a href="#s2-empty" class="btn btn-sec">Simulate: No Rooms Free</a>
+        </section>
+
+        <section id="s2" class="screen">
+          <h3>Available Rooms (3:00 PM)</h3>
+          <div class="card">
+            <div class="row-between"><strong>Room 204 · 2nd Floor</strong><span class="badge">Up to 6 pax</span></div>
+            <span>Whiteboard, AC, 4 power outlets</span>
+            <a href="#s3" class="btn">Select Room 204</a>
+          </div>
+          <a href="#s1" class="btn btn-sec">Back to Search</a>
+        </section>
+
+        <section id="s2-empty" class="screen">
+          <h3>No Rooms Available</h3>
+          <div class="card">All rooms for 4–6 students are booked at 3:00 PM. Next open slot: <strong>5:00 PM</strong> (Room 204).</div>
+          <a href="#s2" class="btn">Switch to 5:00 PM Slot</a>
+          <a href="#s1" class="btn btn-sec">Change Filters</a>
+        </section>
+
+        <section id="s3" class="screen">
+          <h3>Confirm Your Booking</h3>
+          <div class="card"><strong>Room 204 · 2nd Floor</strong><span>Nov 28, 2026 · 3:00 PM – 5:00 PM</span><span>Student ID: 2025301482</span></div>
+          <a href="#s4" class="btn">Confirm Booking</a>
+          <a href="#s3-err" class="btn btn-sec">Simulate: Slot Conflict</a>
+          <a href="#s2" class="btn btn-sec">Back</a>
+        </section>
+
+        <section id="s3-err" class="screen">
+          <h3>Booking Conflict</h3>
+          <div class="alert-err"><strong>Room 204 was just booked.</strong> Try 5:00 PM or pick another available room.</div>
+          <a href="#s2" class="btn">Choose Another Room</a>
+          <a href="#s1" class="btn btn-sec">Change Time</a>
+        </section>
+
+        <section id="s4" class="screen">
+          <h3>Reservation Confirmed</h3>
+          <div class="alert-ok"><strong>Booking #USTP-842</strong> confirmed for Room 204 (3:00–5:00 PM). Check in within 15 mins.</div>
+          <a href="#s5" class="btn">View My Bookings</a>
+          <a href="#s1" class="btn btn-sec">Done</a>
+        </section>
+
+        <section id="s5" class="screen">
+          <h3>My Active Bookings</h3>
+          <div class="card">
+            <div class="row-between"><strong>Room 204 · #USTP-842</strong><span class="badge badge-warn">Upcoming</span></div>
+            <span>Nov 28, 2026 · 3:00 PM – 5:00 PM</span>
+            <div class="btn-row">
+              <a href="#s6" class="btn">Extend</a>
+              <a href="#s6-cancel" class="btn btn-del">Cancel</a>
+            </div>
+          </div>
+          <a href="#s1" class="btn btn-sec">Book Another Room</a>
+        </section>
+
+        <section id="s6" class="screen">
+          <h3>Extend Booking #USTP-842</h3>
+          <div class="card">Current: 3:00 PM – 5:00 PM<br />Extension: <strong>+30 mins (until 5:30 PM)</strong></div>
+          <a href="#s6-ext" class="btn">Confirm Extension</a>
+          <a href="#s5" class="btn btn-sec">Cancel</a>
+        </section>
+
+        <section id="s6-ext" class="screen">
+          <h3>Booking Extended</h3>
+          <div class="alert-ok">Room 204 (#USTP-842) is now reserved until 5:30 PM.</div>
+          <a href="#s5" class="btn">Back to My Bookings</a>
+        </section>
+
+        <section id="s6-cancel" class="screen">
+          <h3>Booking Cancelled</h3>
+          <div class="alert-ok">Booking #USTP-842 has been cancelled.</div>
+          <a href="#s1" class="btn">Return to Home</a>
+        </section>
+
+        <nav class="bottom-nav">
+          <a href="#s1">Search Rooms</a>
+          <a href="#s5">My Bookings</a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- SECTION 2: 04 SYSTEM DESIGN -->
+    <div>
+      <div class="section-tag">Frame Group B · 04 System design (Component Tree, Client–Server &amp; MVC)</div>
+      <div class="board">
+        <h2>04 System design — USTP Study-Room Booking System</h2>
+
+        <div>
+          <h3>Component Tree (Worksheet 2.3a)</h3>
+          <div class="root-box">USTP Study-Room Booking System</div>
+          <div class="tree-grid">
+            <div class="comp-box"><strong>1. Room Search &amp; Availability</strong><ul><li>Filter by date, time &amp; group size</li><li>Suggest next open slot when full</li></ul></div>
+            <div class="comp-box"><strong>2. Reservation Management</strong><ul><li>Create booking with conflict check</li><li>Extend or cancel active booking</li></ul></div>
+            <div class="comp-box"><strong>3. Student Identity &amp; Check-In</strong><ul><li>Verify USTP Student ID</li><li>Generate booking code &amp; status</li></ul></div>
+            <div class="comp-box"><strong>4. Notifications &amp; Admin</strong><ul><li>Send 15-min check-in reminders</li><li>Manage room schedules &amp; reports</li></ul></div>
+          </div>
+        </div>
+
+        <div>
+          <h3>Client–Server &amp; MVC Architecture (Worksheets 2.3b &amp; 2.3c)</h3>
+          <div class="cs-grid">
+            <div class="tier">
+              <div class="tier-title">CLIENT (Mobile / Web)</div>
+              <div class="mvc-view"><strong>View:</strong> S1 Search, S2 Rooms (+ Empty), S3 Summary (+ Error), S4 Confirmed, S5 Bookings, S6 Extend/Cancel</div>
+              <div class="mvc-ctrl"><strong>Controller:</strong> Input validation, screen router, loading &amp; error handlers</div>
+            </div>
+            <div class="arrows"><span>Request →</span><span>← Response</span></div>
+            <div class="tier">
+              <div class="tier-title">SERVER / API</div>
+              <div class="mvc-ctrl"><strong>Controller:</strong> GET /rooms/available, POST /bookings, PATCH /bookings/{id}, DELETE /bookings/{id}</div>
+              <div class="mvc-model"><strong>Model (Rules):</strong> Slot overlap lock, capacity check, max duration, 15-min check-in rule</div>
+            </div>
+            <div class="arrows"><span>Query →</span><span>← Data</span></div>
+            <div class="tier">
+              <div class="tier-title">DATABASE</div>
+              <div class="mvc-model"><strong>Model (Entities):</strong><br />• Users (student_id, name)<br />• Rooms (room_id, floor, capacity)<br />• Bookings (booking_id, room_id, date, start_time, end_time, status)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-grid">
+          <div class="info-box">
+            <h3>Legend</h3>
+            <div class="legend-item"><span class="swatch" style="background:#2563eb;"></span> <strong>View:</strong> UI screens &amp; states</div>
+            <div class="legend-item"><span class="swatch" style="background:#d97706;"></span> <strong>Controller:</strong> Handlers &amp; APIs</div>
+            <div class="legend-item"><span class="swatch" style="background:#059669;"></span> <strong>Model:</strong> Rules &amp; DB tables</div>
+            <div class="legend-item"><strong>→ / ←:</strong> Client–API &amp; DB flow</div>
+          </div>
+          <div class="info-box">
+            <h3>Caption (~100 Words)</h3>
+            <p>This diagram illustrates the component hierarchy, client–server flow, and Model–View–Controller (MVC) architecture of the USTP Study-Room Booking System. It is designed for our development team and instructors to align prototype screens (S1–S6) with backend API endpoints and database tables. A key design decision recorded here is enforcing slot-conflict checks and booking locks inside the server Model layer rather than on the client; this guarantees that concurrent booking requests cannot double-book the same room and returns clear recovery options when a slot is taken.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
